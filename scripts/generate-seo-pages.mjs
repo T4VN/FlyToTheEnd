@@ -112,6 +112,7 @@ function renderHead({ title, description, keywords, canonicalUrl, jsonLd }) {
   <script type="application/ld+json">
 ${safeJsonLd(jsonLd)}
   </script>
+  <!-- @include partials/theme-head.html -->
 </head>`;
 }
 
