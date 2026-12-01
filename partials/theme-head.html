@@ -1,0 +1,44 @@
+<script>
+(function () {
+  /* Preference cookie shared across *.t4vn.com (scoped to the parent domain; the old host-only copy is expired on write).
+     Light is this site's default; dark only when the visitor chose it. The OS setting is ignored. */
+  var P = window.t4vnPref = {
+    get: function (n) {
+      var v = '', c = document.cookie.split(';');
+      for (var i = 0; i < c.length; i++) {
+        var p = c[i].replace(/^\s+/, '');
+        if (p.indexOf(n + '=') === 0) v = p.slice(n.length + 1); /* newest cookie is listed last */
+      }
+      return v;
+    },
+    set: function (n, v) {
+      var shared = /(^|\.)t4vn\.com$/.test(location.hostname);
+      var a = ';path=/;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+      if (shared) document.cookie = n + '=;max-age=0' + a;
+      document.cookie = n + '=' + v + ';max-age=31536000' + a + (shared ? ';domain=.t4vn.com' : '');
+    },
+    apply: function (t) {
+      var r = document.documentElement;
+      r.setAttribute('data-theme', t);
+      r.style.colorScheme = t;
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', t === 'dark' ? '#14110f' : '#f25346');
+    }
+  };
+  P.apply(P.get('theme') === 'dark' ? 'dark' : 'light');
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#themeToggle') : null;
+    if (!b) return;
+    var n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    P.apply(n);
+    P.set('theme', n);
+  });
+  /* Pick up a theme changed on another T4VN site while this tab was open or in bfcache. */
+  function sync() {
+    var t = P.get('theme');
+    if ((t === 'light' || t === 'dark') && t !== document.documentElement.getAttribute('data-theme')) P.apply(t);
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
+})();
+</script>
