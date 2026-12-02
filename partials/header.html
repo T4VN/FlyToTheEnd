@@ -25,12 +25,33 @@
         </ul>
       </nav>
 
-      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu" aria-expanded="false">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line class="burger-line burger-line--top" x1="3" y1="6" x2="21" y2="6"></line>
-          <line class="burger-line burger-line--mid" x1="3" y1="12" x2="21" y2="12"></line>
-          <line class="burger-line burger-line--bot" x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
+      <div class="nav-right">
+        <div id="t4vn-account-slot"></div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu" aria-expanded="false">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line class="burger-line burger-line--top" x1="3" y1="6" x2="21" y2="6"></line>
+            <line class="burger-line burger-line--mid" x1="3" y1="12" x2="21" y2="12"></line>
+            <line class="burger-line burger-line--bot" x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
+  <script>
+    (function () {
+      var slot = document.getElementById('t4vn-account-slot');
+      if (!slot) return;
+      var opts = { loginLabel: 'Đăng nhập', accountLabel: 'Account', logoutLabel: 'Đăng xuất' };
+      function boot() {
+        if (!window.T4VNAuth) return;
+        window.T4VNAuth.init({ app: 'fly-web' }).catch(function () {});
+        window.T4VNAuth.mountAccountMenu(slot, opts);
+      }
+      if (window.T4VNAuth) { boot(); return; }
+      var s = document.createElement('script');
+      s.src = 'https://cdn.t4vn.com/js/t4vn-auth.min.js';
+      s.async = true;
+      s.onload = boot;
+      document.head.appendChild(s);
+    })();
+  </script>

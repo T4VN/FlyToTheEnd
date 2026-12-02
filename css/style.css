@@ -372,6 +372,96 @@ img, svg {
   flex-shrink: 0;
 }
 
+.nav-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+#t4vn-account-slot {
+  display: inline-flex;
+  align-items: center;
+}
+
+#t4vn-account-slot .t4-auth-login {
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: var(--th-s-rgba-255-255-255-0_9, rgba(255, 255, 255, 0.9));
+  border: 1.5px solid var(--border-card);
+  color: var(--brown-text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: border-color .18s, background .18s, transform .15s;
+}
+
+#t4vn-account-slot .t4-auth-login:hover {
+  border-color: #f59e0b;
+  transform: translateY(-1px);
+}
+
+#t4vn-account-slot .t4-auth-av-btn {
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--th-s-rgba-255-255-255-0_9, rgba(255, 255, 255, 0.9));
+  border: 1.5px solid var(--border-card);
+}
+
+#t4vn-account-slot .t4-auth-av-btn img {
+  width: 34px;
+  height: 34px;
+}
+
+#t4vn-account-slot .t4-auth-av-btn:hover,
+#t4vn-account-slot .t4-auth-av-btn[aria-expanded="true"] {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+}
+
+#t4vn-account-slot .t4-auth-menu {
+  background: var(--th-s-fffcf6, #fffcf6);
+  border: 1.5px solid var(--border-card);
+  color: var(--brown-text);
+  box-shadow: 0 18px 40px -12px rgba(62, 39, 35, 0.24);
+}
+
+#t4vn-account-slot .t4-auth-plan.is-free {
+  background: rgba(120, 80, 40, 0.08);
+  border-color: var(--border-card);
+  color: var(--brown-text);
+  opacity: 0.8;
+}
+
+#t4vn-account-slot .t4-auth-sep {
+  background: var(--border-card);
+}
+
+#t4vn-account-slot .t4-auth-item {
+  color: var(--brown-text);
+}
+
+#t4vn-account-slot .t4-auth-item:hover {
+  background: rgba(245, 158, 11, 0.12);
+}
+
+#t4vn-account-slot .t4-auth-item.is-danger:hover {
+  background: rgba(242, 83, 70, 0.14);
+  color: #d6372a;
+}
+
+@media (max-width: 520px) {
+  #t4vn-account-slot .t4-auth-login {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 0.82rem;
+  }
+  #t4vn-account-slot .t4-auth-av-btn img {
+    width: 32px;
+    height: 32px;
+  }
+}
+
 @keyframes navPlayPulse {
   0%, 100% {
     transform: translateZ(0) scale(1);
