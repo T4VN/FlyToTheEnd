@@ -1,4 +1,4 @@
-# Operating System Files
+﻿# Operating System Files
 .DS_Store
 Thumbs.db
 ehthumbs.db
@@ -33,3 +33,10 @@ build/
 *.pem
 *.pfx
 *.keystore
+
+## Dot-prefixed folders (except .github which holds repo actions)
+.*/
+**/.*/
+!.github/
+!**/.github/
+.zcodeignore
