@@ -119,30 +119,59 @@
     return new THREE.ConeGeometry(radius, length, segs, 1);
   }
 
-  function starGeometry(r, depth) {
-    const shape = new THREE.Shape();
-    for (let i = 0; i < 10; i++) {
-      const a = Math.PI / 2 + (i * Math.PI) / 5;
-      const rad = i % 2 === 0 ? r : r * 0.42;
-      const x = Math.cos(a) * rad;
-      const y = Math.sin(a) * rad;
-      if (i === 0) shape.moveTo(x, y);
-      else shape.lineTo(x, y);
+  /** Swept trapezoidal tail fin using only BoxGeometry (no Shape/ExtrudeGeometry needed). */
+  function sweptFin(baseW, topW, h, depth, sweepBack) {
+    const g = new THREE.BoxGeometry(baseW, h, depth, 1, 1, 1);
+    const pos = g.attributes.position;
+    const halfTop = topW / 2;
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getY(i) > 0) {
+        const px = pos.getX(i);
+        pos.setX(i, (px > 0 ? halfTop : -halfTop) - sweepBack);
+      }
     }
-    shape.closePath();
-    const g = new THREE.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: false });
-    g.translate(0, 0, -depth / 2);
+    g.computeVertexNormals();
     return g;
   }
 
-  function flatPlate(points, depth) {
-    const vecs = points.map(function (pt) {
-      return new THREE.Vector2(pt[0], pt[1]);
-    });
-    const shape = new THREE.Shape(vecs);
-    const g = new THREE.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: false });
-    g.translate(0, 0, -depth / 2);
+  /** Swept delta wing in the XZ plane using only BoxGeometry. */
+  function deltaWing(length, span, thickness, tipLength) {
+    const g = new THREE.BoxGeometry(length, thickness, span, 1, 1, 2);
+    const pos = g.attributes.position;
+    const rearX = -length / 2;
+    const tipFrontX = rearX + tipLength;
+    for (let i = 0; i < pos.count; i++) {
+      const px = pos.getX(i);
+      const pz = pos.getZ(i);
+      if (px > 0 && Math.abs(pz) > 1) {
+        pos.setX(i, tipFrontX);
+      }
+    }
+    g.computeVertexNormals();
     return g;
+  }
+
+  /** Five-point 3D star assembled from primitives (works with minimal Three.js bundle). */
+  function addStarDecal(addFn, r, depth, opts) {
+    const at = opts.at || [0, 0, 0];
+    const rot = opts.rot || [0, 0, 0];
+    const starGroup = new THREE.Object3D();
+    starGroup.position.set(at[0], at[1], at[2]);
+    starGroup.rotation.set(rot[0], rot[1], rot[2]);
+    const mat = addFn.getAccentMat();
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.44, r * 0.44, depth, 5), mat);
+    hub.rotation.x = Math.PI / 2;
+    starGroup.add(hub);
+    const spikeGeom = new THREE.ConeGeometry(r * 0.34, r * 0.95, 4);
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI / 2 + (i * 2 * Math.PI) / 5;
+      const spike = new THREE.Mesh(spikeGeom, mat);
+      spike.position.set(Math.cos(a) * r * 0.48, Math.sin(a) * r * 0.48, 0);
+      spike.rotation.z = a - Math.PI / 2;
+      spike.scale.set(1, 1, Math.max(0.15, depth / (r * 0.65)));
+      starGroup.add(spike);
+    }
+    addFn.root.add(starGroup);
   }
 
   function createBuilder(skin, accentEmissive) {
@@ -202,7 +231,14 @@
       return root;
     }
 
-    return { add: add, addPilotHead: addPilotHead, addPropeller: addPropeller, finish: finish };
+    return {
+      root: root,
+      getAccentMat: function () { return mats.accent; },
+      add: add,
+      addPilotHead: addPilotHead,
+      addPropeller: addPropeller,
+      finish: finish,
+    };
   }
 
   function buildClassic(skin) {
@@ -224,11 +260,11 @@
   function buildRedStar(skin) {
     const b = createBuilder(skin, false);
     b.add('body', taperedBox(96, 40, 40, 6, 22, 14, 2));
-    b.add('body', flatPlate([[-30, 0], [-52, 0], [-54, 30], [-44, 30]], 4), { at: [0, 14, 0] });
+    b.add('body', sweptFin(22, 10, 30, 4, 8), { at: [-41, 29, 0] });
     b.add('accent', new THREE.CylinderGeometry(16, 20, 16, 16), { at: [56, 0, 0], rot: NOSE_ROT });
-    [20.8, -20.8].forEach(function (z) { b.add('accent', starGeometry(11, 1.5), { at: [22, 1, z] }); });
-    [2.6, -2.6].forEach(function (z) { b.add('accent', starGeometry(6, 1.2), { at: [-46, 34, z] }); });
-    [44, -44].forEach(function (z) { b.add('accent', starGeometry(11, 1.2), { at: [8, -4.9, z], rot: [-Math.PI / 2, 0, 0] }); });
+    [20.8, -20.8].forEach(function (z) { addStarDecal(b, 11, 1.5, { at: [22, 1, z] }); });
+    [2.6, -2.6].forEach(function (z) { addStarDecal(b, 6, 1.2, { at: [-46, 34, z] }); });
+    [44, -44].forEach(function (z) { addStarDecal(b, 11, 1.2, { at: [8, -4.9, z], rot: [-Math.PI / 2, 0, 0] }); });
     b.add('wing', new THREE.BoxGeometry(36, 5, 132), { at: [6, -8, 0] });
     b.add('wing', new THREE.BoxGeometry(18, 4, 52), { at: [-44, 4, 0] });
     b.add('fixed', new THREE.SphereGeometry(14, 10, 6), { at: [4, 20, 0], scale: [1.5, 0.8, 0.85], color: FIXED.glass });
@@ -312,8 +348,8 @@
     b.add('body', noseCone(16, 40, 4), { at: [60, 0, 0], rot: [Math.PI / 4, 0, -Math.PI / 2] });
     b.add('accent', new THREE.CylinderGeometry(9, 11, 10, 12), { at: [-55, 0, 0], rot: TAIL_ROT });
     [11.2, -11.2].forEach(function (z) { b.add('accent', new THREE.BoxGeometry(22, 4, 1), { at: [12, 3, z] }); });
-    b.add('wing', flatPlate([[24, 0], [-36, 56], [-44, 56], [-44, -56], [-36, -56]], 3), { at: [-4, -4, 0], rot: [Math.PI / 2, 0, 0] });
-    b.add('wing', flatPlate([[-18, 0], [-48, 0], [-50, 34], [-40, 34]], 3), { at: [0, 10, 0] });
+    b.add('wing', deltaWing(68, 112, 3, 10), { at: [-14, -4, 0] });
+    b.add('wing', sweptFin(30, 10, 34, 3, 12), { at: [-33, 27, 0] });
     b.add('wing', new THREE.BoxGeometry(14, 2, 36), { at: [-44, 0, 0] });
     b.add('fixed', new THREE.SphereGeometry(10, 10, 6), { at: [22, 11, 0], scale: [2.2, 0.9, 0.9], color: FIXED.glass });
     [13, -13].forEach(function (z) { b.add('fixed', new THREE.BoxGeometry(18, 10, 6), { at: [8, -4, z], color: FIXED.dark }); });
