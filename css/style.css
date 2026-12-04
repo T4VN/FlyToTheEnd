@@ -5263,3 +5263,112 @@ html[data-theme='dark'] .plane-unlock-pill--free {
     grid-template-columns: 1fr;
   }
 }
+
+/* ================= SPLIT HERO WITH ABOVE-THE-FOLD GAMEPLAY VISUAL ================= */
+.hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 320px);
+  align-items: center;
+  gap: 2.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.hero-content--split {
+  max-width: none;
+  margin: 0;
+  text-align: left;
+}
+
+.hero-content--split .hero-desc {
+  margin: 0 0 1.75rem;
+  max-width: 600px;
+}
+
+.hero-content--split .hero-demo-action {
+  justify-content: flex-start;
+}
+
+.hero-content--split .store-buttons {
+  justify-content: flex-start;
+  margin-bottom: 0;
+}
+
+.hero-visual {
+  display: flex;
+  justify-content: center;
+}
+
+.hero-phone-card {
+  width: 100%;
+  max-width: 300px;
+}
+
+.hero-phone-card .phone-trailer-screen {
+  max-height: 495px;
+}
+
+.teaser-banner-card {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 2px solid var(--border-card);
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+}
+
+.teaser-banner-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary);
+}
+
+.teaser-banner-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 628;
+  object-fit: cover;
+}
+
+.teaser-banner-play {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(242, 83, 70, 0.94);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-full);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .hero-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .hero-content--split {
+    text-align: center;
+  }
+
+  .hero-content--split .hero-desc {
+    margin: 0 auto 1.75rem;
+  }
+
+  .hero-content--split .hero-demo-action,
+  .hero-content--split .store-buttons {
+    justify-content: center;
+  }
+
+  .hero-phone-card {
+    max-width: 280px;
+  }
+}
+

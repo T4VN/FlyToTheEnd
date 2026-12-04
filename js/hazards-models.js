@@ -9,14 +9,14 @@
   if (typeof THREE === 'undefined') return;
 
   const HAZARD_MODELS = [
-    { id: 'enemy_block', nameVi: 'Vật Cản Khối Đỏ & Tinh Thể Nhiên Liệu', levelVi: 'Level 1' },
-    { id: 'hazard_bird', nameVi: 'Đàn Chim Trời (Birds)', levelVi: 'Level 2+' },
-    { id: 'hazard_comet', nameVi: 'Mưa Sao Chổi (Comets)', levelVi: 'Level 4+' },
-    { id: 'hazard_weather', nameVi: 'Thời Tiết Động 5 Trạng Thái', levelVi: 'Level 6+' },
-    { id: 'hazard_lightning', nameVi: 'Sấm Sét Giáng Trời (Lightning)', levelVi: 'Level 8+' },
-    { id: 'hazard_spaceship', nameVi: 'Tàu Vũ Trụ Phóng Lên (Spaceship)', levelVi: 'Level 10+' },
-    { id: 'hazard_missile', nameVi: 'Tên Lửa Khóa Mục Tiêu (Lock-on Missile)', levelVi: 'Level 12+' },
-    { id: 'hazard_rival_plane', nameVi: 'Phi Cơ Đối Thủ (Rival Plane)', levelVi: 'Level 14+' },
+    { id: 'enemy_block', nameVi: 'Vật Cản Khối Đỏ & Tinh Thể Nhiên Liệu', levelVi: 'Từ 0m' },
+    { id: 'hazard_bird', nameVi: 'Đàn Chim Trời (Birds)', levelVi: 'Từ 300m' },
+    { id: 'hazard_comet', nameVi: 'Mưa Sao Chổi (Comets)', levelVi: 'Từ 700m' },
+    { id: 'hazard_weather', nameVi: 'Thời Tiết Động 5 Trạng Thái', levelVi: 'Từ 1.200m' },
+    { id: 'hazard_lightning', nameVi: 'Sấm Sét Giáng Trời (Lightning)', levelVi: 'Từ 1.200m' },
+    { id: 'hazard_spaceship', nameVi: 'Tàu Vũ Trụ Phóng Lên (Spaceship)', levelVi: 'Từ 2.000m' },
+    { id: 'hazard_missile', nameVi: 'Tên Lửa Khóa Mục Tiêu (Lock-on Missile)', levelVi: 'Từ 3.000m' },
+    { id: 'hazard_rival_plane', nameVi: 'Phi Cơ Đối Thủ (Rival Plane)', levelVi: 'Từ 4.000m' },
   ];
 
   function phong(color, emissive, emissiveIntensity, extra) {
