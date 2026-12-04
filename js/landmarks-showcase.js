@@ -11,6 +11,7 @@
 
   const landmarksCatalog = window.VietnamLandmarksCatalog || null;
   const hazardsCatalog = window.GameHazardsCatalog || null;
+  const planesCatalog = window.GamePlanesCatalog || null;
 
   const landmarkBoxes = landmarksCatalog
     ? Array.from(document.querySelectorAll('.landmark-preview[data-landmark-id]'))
@@ -18,11 +19,17 @@
   const hazardBoxes = hazardsCatalog
     ? Array.from(document.querySelectorAll('.hazard-preview[data-hazard-id]'))
     : [];
+  const planeBoxes = planesCatalog
+    ? Array.from(document.querySelectorAll('.plane-preview[data-plane-id]'))
+    : [];
 
-  const allPreviewBoxes = hazardBoxes.concat(landmarkBoxes);
+  const allPreviewBoxes = planeBoxes.concat(hazardBoxes, landmarkBoxes);
   if (allPreviewBoxes.length === 0) return;
 
   function getBoxMeta(el) {
+    if (el.dataset.planeId) {
+      return { kind: 'plane', id: el.dataset.planeId, catalog: planesCatalog };
+    }
     if (el.dataset.hazardId) {
       return { kind: 'hazard', id: el.dataset.hazardId, catalog: hazardsCatalog };
     }
@@ -31,6 +38,11 @@
 
   // Per-model flattering default 3/4 rotation angles
   function getDefaultAngles(kind, id) {
+    if (kind === 'plane') {
+      if (id === 'phuquoc_sunset') return { x: 0.22, y: -0.52 };
+      if (id === 'stealth_obsidian') return { x: 0.24, y: -0.58 };
+      return { x: 0.18, y: -0.55 };
+    }
     if (kind === 'hazard') {
       if (id === 'hazard_bird' || id === 'hazard_rival_plane') {
         return { x: 0.16, y: 0.52 };
@@ -194,7 +206,7 @@
 
   function renderThumbnail(previewEl) {
     const meta = getBoxMeta(previewEl);
-    const targetCanvas = previewEl.querySelector('canvas.landmark-thumb, canvas.hazard-thumb');
+    const targetCanvas = previewEl.querySelector('canvas.landmark-thumb, canvas.hazard-thumb, canvas.plane-thumb');
     if (!meta.id || !meta.catalog || !targetCanvas || previewEl.dataset.rendered === '1') {
       return Promise.resolve();
     }
@@ -233,9 +245,11 @@
 
       thumbScene.add(entry.pivot);
 
-      const pad = (meta.id === 'hazard_bird' || meta.id === 'hazard_rival_plane')
-        ? 1.48
-        : (meta.kind === 'hazard' ? 1.32 : 1.34);
+      const pad = meta.kind === 'plane'
+        ? 1.42
+        : (meta.id === 'hazard_bird' || meta.id === 'hazard_rival_plane')
+          ? 1.48
+          : (meta.kind === 'hazard' ? 1.32 : 1.34);
       const camDist = computeCameraDistance(entry.size, 38, THUMB_W / THUMB_H, pad);
       thumbCamera.position.set(0, camDist * 0.25, camDist);
       thumbCamera.lookAt(0, 0, 0);
@@ -596,6 +610,7 @@
   }
 
   function getBoxesForKind(kind) {
+    if (kind === 'plane') return planeBoxes;
     return kind === 'hazard' ? hazardBoxes : landmarkBoxes;
   }
 
@@ -603,6 +618,37 @@
     const boxes = getBoxesForKind(kind);
     const box = boxes[boxIndex];
     const total = boxes.length;
+
+    if (kind === 'plane' && planesCatalog && box) {
+      const id = box.dataset.planeId;
+      const info = planesCatalog.list.find(function (item) { return item.id === id; }) || {
+        id: id,
+        nameVi: '',
+        typeVi: '',
+        unlockVi: '',
+        handlingVi: '',
+      };
+      const card = box.closest('.plane-card');
+      const badgeEl = card ? card.querySelector('.plane-unlock-pill') : null;
+      const titleEl = card ? card.querySelector('.plane-title') : null;
+      const descEl = card ? card.querySelector('.plane-desc') : null;
+      const typeEl = card ? card.querySelector('.plane-type-pill') : null;
+      return {
+        kind: 'plane',
+        id: id,
+        catalog: planesCatalog,
+        num: '#' + String(boxIndex + 1).padStart(2, '0') + ' / ' + total,
+        badgeText: badgeEl ? badgeEl.textContent.trim() : info.unlockVi,
+        badgeClass: badgeEl ? badgeEl.className : 'plane-unlock-pill',
+        name: info.nameVi || (titleEl ? titleEl.textContent.trim() : ''),
+        sub: (typeEl ? typeEl.textContent.trim() : info.typeVi) + ' • Độ nhạy lái: ' + info.handlingVi,
+        desc: descEl ? descEl.textContent.trim() : '',
+        tagText: 'Tốc độ bay ngang nhau ở mọi mẫu để đảm bảo công bằng bảng xếp hạng',
+        tagClass: 'landmark-tag',
+        prevLabel: '‹ Phi cơ trước',
+        nextLabel: 'Phi cơ tiếp ›',
+      };
+    }
 
     if (kind === 'hazard' && hazardsCatalog && box) {
       const id = box.dataset.hazardId;
@@ -722,6 +768,18 @@
   }
 
   // Bind click & keyboard handlers unconditionally (never depends on async manifest readiness!)
+  planeBoxes.forEach(function (box, idx) {
+    box.addEventListener('click', function () {
+      openModelModal('plane', idx);
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openModelModal('plane', idx);
+      }
+    });
+  });
+
   hazardBoxes.forEach(function (box, idx) {
     box.addEventListener('click', function () {
       openModelModal('hazard', idx);
