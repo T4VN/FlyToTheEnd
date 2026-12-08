@@ -59,7 +59,6 @@ function renderHead({ title, description, keywords, canonicalUrl, jsonLd }) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.t4vn.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' https://cdn.flytotheend.t4vn.com; connect-src 'self' https://account.t4vn.com https://cdn.flytotheend.t4vn.com https://cloudflareinsights.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; object-src 'none'; base-uri 'self'; form-action 'self';">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <title>${escHtml(title)}</title>
@@ -628,12 +627,12 @@ fs.writeFileSync(path.join(WEB_ROOT, 'sitemap.xml'), sitemapXml, 'utf8');
 const landmarksHtmlPath = path.join(WEB_ROOT, 'landmarks.html');
 let landmarksHtml = fs.readFileSync(landmarksHtmlPath, 'utf8');
 
-// 4a. Upgrade OG & Twitter image to 1200x628 banner, ensure CSP/Referrer & deferred scripts
-const WEB_CSP = `default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.t4vn.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' https://cdn.flytotheend.t4vn.com; connect-src 'self' https://account.t4vn.com https://cdn.flytotheend.t4vn.com https://cloudflareinsights.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; object-src 'none'; base-uri 'self'; form-action 'self';`;
-if (!landmarksHtml.includes('http-equiv="Content-Security-Policy"')) {
+// 4a. Upgrade OG & Twitter image to 1200x628 banner, ensure Referrer & deferred scripts
+// (CSP intentionally omitted on AdSense marketing pages to avoid blocking RTB/ad partner domains)
+if (!landmarksHtml.includes('name="referrer"')) {
   landmarksHtml = landmarksHtml.replace(
     /<meta http-equiv="X-UA-Compatible" content="IE=edge">/,
-    `<meta http-equiv="X-UA-Compatible" content="IE=edge">\n  <meta http-equiv="Content-Security-Policy" content="${WEB_CSP}">\n  <meta name="referrer" content="strict-origin-when-cross-origin">`
+    `<meta http-equiv="X-UA-Compatible" content="IE=edge">\n  <meta name="referrer" content="strict-origin-when-cross-origin">`
   );
 }
 landmarksHtml = landmarksHtml
